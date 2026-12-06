@@ -7,16 +7,15 @@
 # server process.
 
 # Basic Site Settings
-# If your GitHub username is different, update both url and repository below.
 locale                   : "en-US"
 site_theme               : "default" # The available themes options are "default", "air", "sunrise", "mint", "dirt" and "contrast"
 title                    : "Jim Jun-Jie Tung"
 title_separator          : "-"
 name                     : &name "Jim Jun-Jie Tung"
 description              : &description "Academic website of Jim Jun-Jie Tung, an M.A. student in political science at National Taiwan University."
-url                      : "https://ginton.github.io"
+url                      : "https://tongjjj.github.io"
 baseurl                  : "" # the subpath of your site, e.g. "/blog"
-repository               : "ginton/ginton.github.io"
+repository               : "tongjjj/tongjjj.github.io"
 
 # Site Author - The following control what appear as part of the author content on the side bar.
 #               If a field is blank the icon and link will not appear, otherwise it will be shown.
