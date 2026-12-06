@@ -1,36 +1,23 @@
 ---
 layout: archive
-title: "Publications"
+title: "Research"
 permalink: /publications/
 author_profile: true
 ---
 
-{% if site.author.googlescholar %}
-  <div class="wordwrap">You can also find my articles on <a href="{{site.author.googlescholar}}">my Google Scholar profile</a>.</div>
-{% endif %}
+<p>I study political representation and the politics of age, with a particular interest in how age shapes political participation and representation. My broader research interests include causal inference and climate politics.</p>
 
-{% include base_path %}
+<h2>Work in Progress</h2>
+<ul>
+  <li>Age Composition and Democratic Legitimacy in an Aging Society</li>
+  <li>Whose Age Matters? Constituencies, Legislators, and Representation</li>
+  <li>When the State Writes You In: Historical Recognition and Political Participation</li>
+</ul>
 
-<!-- New style rendering if publication categories are defined -->
-{% if site.publication_category %}
-  {% for category in site.publication_category  %}
-    {% assign title_shown = false %}
-    {% for post in site.publications reversed %}
-      {% if post.category != category[0] %}
-        {% continue %}
-      {% endif %}
-      {% unless title_shown %}
-        <h2>{{ category[1].title }}</h2><hr />
-        {% assign title_shown = true %}
-      {% endunless %}
-      {% include archive-single.html %}
-    {% endfor %}
-  {% endfor %}
-{% else %}
-  {% for post in site.publications reversed %}
-    {% include archive-single.html %}
-  {% endfor %}
-{% endif %}
-
-
-
+<h2>Selected Conference Presentations</h2>
+<ul>
+  <li><strong>Aging in Context: Age Structure and Participatory Inequality.</strong> APSA 2026.</li>
+  <li><strong>Family Demography and Political Participation.</strong> MPSA 2025, with Li-Wei Cheng.</li>
+  <li><strong>Physical Confrontation in Parliament: Evidence from Legislators’ Personal Backgrounds.</strong> MPSA 2025, with Hsuan-Ya Huang.</li>
+  <li><strong>From Protest to Party: The Sunflower Movement and Youth Candidate Nomination.</strong> MPSA 2023 poster, with Li-Wei Cheng.</li>
+</ul>
