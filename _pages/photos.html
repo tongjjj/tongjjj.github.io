@@ -2,46 +2,140 @@
 layout: default
 title: "Photos"
 permalink: /photos/
-captions: {
-"豬大哥車牌.png"," Brother Chu"
-}
+columns: 3
+photos:
+  - file: "20250111_170529~2.jpg"
+  - file: "20250111_170631.jpg"
+  - file: "20250116_101516~2.jpg"
+  - file: "20260215_173044~2.jpg"
+  - file: "20260901_193541~2.jpg"
+  - file: "20260905_202536~2.jpg"
+  - file: "20260906_100211.jpg"
+  - file: "20261124_100405(0).jpg"
+  - file: "20261207_170440.jpg"
+  - file: "20261207_180008.jpg"
+  - file: "20261208_114823.jpg"
+  - file: "FB_IMG_1793848234441~2.jpg"
+  - file: "IMG_20190809_100014.jpg"
+  - file: "IMG_20190809_170053.jpg"
+  - file: "IMG_20190812_111812.jpg"
+  - file: "IMG_20190812_194148.jpg"
+  - file: "IMG_20190813_080207.jpg"
+  - file: "IMG_20191221_082919.jpg"
+  - file: "IMG_20191221_125655.jpg"
+  - file: "IMG_20191221_125659~2.jpg"
+  - file: "IMG_20191221_130834~2.jpg"
+  - file: "IMG_20200717_155701.jpg"
+  - file: "IMG_20201212_000038.jpg"
+  - file: "Messenger_creation_4B31CB45-6ED3-42C6-B298-BE84F7614E1F~2.jpeg"
+  - file: "豬大哥車牌.png"
+    caption: "Brother Chu"
 ---
 
 <style>
   .photo-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem 1.25rem;
+    gap: 1.75rem 1.25rem;
   }
   @media (min-width: 560px) {
-    .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .photo-grid { grid-template-columns: repeat(var(--photo-tablet-columns), minmax(0, 1fr)); }
   }
   @media (min-width: 850px) {
-    .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .photo-grid { grid-template-columns: repeat(var(--photo-columns), minmax(0, 1fr)); }
   }
-  figure.photo-card {
+  figure.photo-card,
+  figure.photo-viewer__figure {
     display: block;
     margin: 0;
   }
-  .photo-card a,
-  .photo-card img {
+  .photo-card__link {
     display: block;
+    cursor: zoom-in;
+    border-radius: 0.25rem;
+    overflow: hidden;
   }
-  .photo-card img {
-    width: 100%;
-    height: auto;
-  }
-  .photo-card figcaption {
-    margin-top: 0.45rem;
-    font-size: 0.875rem;
+  .photo-card img { display: block; width: 100%; height: auto; }
+  .photo-card figcaption { margin: 0.55rem 0 0; }
+  .photo-caption { display: block; font-size: 0.9rem; font-weight: 600; }
+  .photo-summary {
+    display: block;
     color: var(--global-fig-caption-color, inherit);
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+  .photo-caption + .photo-summary { margin-top: 0.2rem; }
+  .photo-card__link:focus-visible,
+  .photo-viewer button:focus-visible {
+    outline: 2px solid var(--global-base-color, #245768);
+    outline-offset: 3px;
+  }
+  html.photos-modal-open { overflow: hidden; }
+  .photo-viewer {
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: min(62rem, calc(100vw - 1.5rem));
+    max-height: calc(100vh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0.8rem;
+    background: var(--global-bg-color, #fff);
+    color: var(--global-text-color, #25282a);
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.32);
+    overscroll-behavior: contain;
+  }
+  .photo-viewer::backdrop {
+    background: rgba(25, 29, 34, 0.48);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .photo-viewer__toolbar { display: flex; gap: 0.4rem; align-items: center; padding: 0.5rem 0.65rem; }
+  .photo-viewer__toolbar form { margin: 0 0 0 auto; padding: 0; }
+  .photo-viewer__nav { display: flex; gap: 0.4rem; }
+  .photo-viewer__nav[hidden],
+  .photo-viewer [hidden] { display: none; }
+  .photo-viewer button {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.3rem;
+    background: #f0f2f3;
+    color: #25282a;
+    font: inherit;
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+  .photo-viewer button:hover { background: #e3e7e9; }
+  .photo-viewer__image {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 73vh;
+    max-height: 73dvh;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+  .photo-viewer__figure figcaption { margin: 0; padding: 0.75rem 1rem 0.9rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .photo-viewer[open] { animation: photo-viewer-in 180ms ease-out; }
+    @keyframes photo-viewer-in {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
   }
 </style>
 
 {% assign gallery_root = '/images/photos/' %}
 {% assign root_length = gallery_root | size %}
 {% assign image_formats = '.jpg,.jpeg,.png,.webp,.avif,.gif' | split: ',' %}
-{% assign gallery_files = '' | split: ',' %}
+{% assign empty_list = '' | split: ',' %}
+{% assign gallery_files = empty_list %}
 {% for photo in site.static_files %}
   {% assign prefix = photo.path | slice: 0, root_length %}
   {% assign extension = photo.extname | downcase %}
@@ -50,28 +144,122 @@ captions: {
   {% endif %}
 {% endfor %}
 {% assign gallery_files = gallery_files | sort: 'path' %}
+{% assign photo_entries = page.photos | default: empty_list %}
+{% assign ordered_photos = empty_list %}
+{% assign placed_paths = empty_list %}
+{% for entry in photo_entries %}
+  {% assign wanted_path = gallery_root | append: entry.file %}
+  {% assign photo = gallery_files | where: 'path', wanted_path | first %}
+  {% if photo %}
+    {% unless placed_paths contains wanted_path %}
+      {% assign ordered_photos = ordered_photos | push: photo %}
+      {% assign placed_paths = placed_paths | push: wanted_path %}
+    {% endunless %}
+  {% endif %}
+{% endfor %}
+{% for photo in gallery_files %}
+  {% unless placed_paths contains photo.path %}
+    {% assign ordered_photos = ordered_photos | push: photo %}
+  {% endunless %}
+{% endfor %}
+{% assign desktop_columns = page.columns | default: 3 | plus: 0 | floor | at_least: 1 | at_most: 4 %}
+{% assign tablet_columns = desktop_columns | at_most: 2 %}
 
 <main id="main">
   <h1 class="page__title">{{ page.title | escape }}</h1>
-  {% if gallery_files.size > 0 %}
-    <div class="photo-grid">
-      {% for photo in gallery_files %}
+  {% if ordered_photos.size > 0 %}
+    <div class="photo-grid" style="--photo-columns: {{ desktop_columns }}; --photo-tablet-columns: {{ tablet_columns }};">
+      {% for photo in ordered_photos %}
         {% assign photo_key = photo.path | remove_first: gallery_root %}
-        {% assign caption = page.captions[photo_key] %}
+        {% assign entry = photo_entries | where: 'file', photo_key | first %}
+        {% assign caption = entry.caption | default: page.captions[photo_key] | strip %}
+        {% assign summary = entry.summary | default: '' | strip %}
         {% assign fallback_alt = photo.basename | replace: '-', ' ' | replace: '_', ' ' %}
-        {% assign alt = caption | default: fallback_alt %}
+        {% assign alt = entry.alt | default: caption | default: fallback_alt %}
         {% assign photo_url = photo.path | cgi_escape | replace: '%2F', '/' | replace: '+', '%20' | relative_url %}
         <figure class="photo-card">
-          <a href="{{ photo_url | escape }}">
+          <a class="photo-card__link" href="{{ photo_url | escape }}">
             <img src="{{ photo_url | escape }}" alt="{{ alt | escape }}" loading="lazy" decoding="async">
           </a>
-          {% if caption and caption != '' %}
-            <figcaption>{{ caption | escape }}</figcaption>
+          {% if caption != '' or summary != '' %}
+            <figcaption>
+              {% if caption != '' %}<span class="photo-caption">{{ caption | escape }}</span>{% endif %}
+              {% if summary != '' %}<span class="photo-summary">{{ summary | escape | newline_to_br }}</span>{% endif %}
+            </figcaption>
           {% endif %}
         </figure>
       {% endfor %}
     </div>
+
+    <dialog class="photo-viewer" id="photo-viewer" aria-label="Photo viewer">
+      <div class="photo-viewer__toolbar">
+        <div class="photo-viewer__nav">
+          <button type="button" data-photo-previous aria-label="Previous photo">&#8592;</button>
+          <button type="button" data-photo-next aria-label="Next photo">&#8594;</button>
+        </div>
+        <form method="dialog">
+          <button type="submit" autofocus aria-label="Close photo">&times;</button>
+        </form>
+      </div>
+      <figure class="photo-viewer__figure">
+        <img class="photo-viewer__image" alt="">
+        <figcaption aria-live="polite" hidden></figcaption>
+      </figure>
+    </dialog>
   {% else %}
     <p>No photos yet.</p>
   {% endif %}
 </main>
+
+<script>
+  (() => {
+    const viewer = document.getElementById('photo-viewer');
+    const grid = document.querySelector('.photo-grid');
+    if (!viewer || !grid || typeof viewer.showModal !== 'function') return;
+
+    const links = Array.from(grid.querySelectorAll('.photo-card__link'));
+    const viewerImage = viewer.querySelector('.photo-viewer__image');
+    const viewerCaption = viewer.querySelector('figcaption');
+    const navigation = viewer.querySelector('.photo-viewer__nav');
+    let activeIndex = 0;
+    let opener = null;
+
+    function showPhoto(index) {
+      activeIndex = (index + links.length) % links.length;
+      const link = links[activeIndex];
+      const image = link.querySelector('img');
+      const caption = link.closest('figure').querySelector('figcaption');
+      viewerImage.src = link.href;
+      viewerImage.alt = image.alt;
+      viewerCaption.replaceChildren(...(caption ? Array.from(caption.children).map((child) => child.cloneNode(true)) : []));
+      viewerCaption.hidden = !caption;
+    }
+
+    navigation.hidden = links.length < 2;
+    links.forEach((link) => link.setAttribute('aria-haspopup', 'dialog'));
+    grid.addEventListener('click', (event) => {
+      const link = event.target.closest('.photo-card__link');
+      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      opener = link;
+      showPhoto(links.indexOf(link));
+      viewer.showModal();
+      document.documentElement.classList.add('photos-modal-open');
+    });
+
+    viewer.querySelector('[data-photo-previous]').addEventListener('click', () => showPhoto(activeIndex - 1));
+    viewer.querySelector('[data-photo-next]').addEventListener('click', () => showPhoto(activeIndex + 1));
+    viewer.addEventListener('keydown', (event) => {
+      if (links.length < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+      event.preventDefault();
+      showPhoto(activeIndex + (event.key === 'ArrowLeft' ? -1 : 1));
+    });
+    viewer.addEventListener('click', (event) => {
+      if (event.target === viewer) viewer.close();
+    });
+    viewer.addEventListener('close', () => {
+      document.documentElement.classList.remove('photos-modal-open');
+      if (opener) opener.focus({ preventScroll: true });
+    });
+  })();
+</script>
