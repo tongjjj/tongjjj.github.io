@@ -1,0 +1,77 @@
+---
+layout: default
+title: "Photos"
+permalink: /photos/
+captions: {
+"豬大哥車牌.png"," Brother Chu"
+}
+---
+
+<style>
+  .photo-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem 1.25rem;
+  }
+  @media (min-width: 560px) {
+    .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 850px) {
+    .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  figure.photo-card {
+    display: block;
+    margin: 0;
+  }
+  .photo-card a,
+  .photo-card img {
+    display: block;
+  }
+  .photo-card img {
+    width: 100%;
+    height: auto;
+  }
+  .photo-card figcaption {
+    margin-top: 0.45rem;
+    font-size: 0.875rem;
+    color: var(--global-fig-caption-color, inherit);
+  }
+</style>
+
+{% assign gallery_root = '/images/photos/' %}
+{% assign root_length = gallery_root | size %}
+{% assign image_formats = '.jpg,.jpeg,.png,.webp,.avif,.gif' | split: ',' %}
+{% assign gallery_files = '' | split: ',' %}
+{% for photo in site.static_files %}
+  {% assign prefix = photo.path | slice: 0, root_length %}
+  {% assign extension = photo.extname | downcase %}
+  {% if prefix == gallery_root and image_formats contains extension %}
+    {% assign gallery_files = gallery_files | push: photo %}
+  {% endif %}
+{% endfor %}
+{% assign gallery_files = gallery_files | sort: 'path' %}
+
+<main id="main">
+  <h1 class="page__title">{{ page.title | escape }}</h1>
+  {% if gallery_files.size > 0 %}
+    <div class="photo-grid">
+      {% for photo in gallery_files %}
+        {% assign photo_key = photo.path | remove_first: gallery_root %}
+        {% assign caption = page.captions[photo_key] %}
+        {% assign fallback_alt = photo.basename | replace: '-', ' ' | replace: '_', ' ' %}
+        {% assign alt = caption | default: fallback_alt %}
+        {% assign photo_url = photo.path | cgi_escape | replace: '%2F', '/' | replace: '+', '%20' | relative_url %}
+        <figure class="photo-card">
+          <a href="{{ photo_url | escape }}">
+            <img src="{{ photo_url | escape }}" alt="{{ alt | escape }}" loading="lazy" decoding="async">
+          </a>
+          {% if caption and caption != '' %}
+            <figcaption>{{ caption | escape }}</figcaption>
+          {% endif %}
+        </figure>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>No photos yet.</p>
+  {% endif %}
+</main>
