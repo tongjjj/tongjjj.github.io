@@ -200,37 +200,20 @@ photos:
     {% assign gallery_files = gallery_files | push: photo %}
   {% endif %}
 {% endfor %}
-{% assign gallery_files = gallery_files | sort: 'path' %}
-{% assign photo_entries = page.photos | default: empty_list %}
+{% assign photo_entries = page.photos | default: empty_list | uniq: 'file' %}
 {% assign ordered_photos = empty_list %}
-{% assign placed_paths = empty_list %}
+{% assign photo_group_names = empty_list %}
 {% for entry in photo_entries %}
+  {% assign group_name = entry.group | default: '' | strip %}
+  {% if group_name == '' %}{% continue %}{% endif %}
   {% assign wanted_path = gallery_root | append: entry.file %}
   {% assign photo = gallery_files | where: 'path', wanted_path | first %}
   {% if photo %}
-    {% unless placed_paths contains wanted_path %}
-      {% assign ordered_photos = ordered_photos | push: photo %}
-      {% assign placed_paths = placed_paths | push: wanted_path %}
-    {% endunless %}
+    {% assign ordered_photos = ordered_photos | push: photo %}
+    {% assign photo_group_names = photo_group_names | push: group_name %}
   {% endif %}
 {% endfor %}
-{% for photo in gallery_files %}
-  {% unless placed_paths contains photo.path %}
-    {% assign ordered_photos = ordered_photos | push: photo %}
-  {% endunless %}
-{% endfor %}
-{% assign photo_group_names = empty_list %}
-{% for photo in ordered_photos %}
-  {% assign photo_key = photo.path | remove_first: gallery_root %}
-  {% assign entry = photo_entries | where: 'file', photo_key | first %}
-  {% assign group_name = entry.group | default: '' | strip %}
-  {% assign photo_group_names = photo_group_names | push: group_name %}
-{% endfor %}
-{% assign named_groups = photo_group_names | uniq | where_exp: 'name', "name != ''" %}
-{% assign group_names = named_groups %}
-{% if photo_group_names contains '' %}
-  {% assign group_names = group_names | push: '' %}
-{% endif %}
+{% assign group_names = photo_group_names | uniq %}
 {% assign desktop_columns = page.columns | default: 3 | plus: 0 | floor | at_least: 1 | at_most: 4 %}
 {% assign tablet_columns = desktop_columns | at_most: 2 %}
 
@@ -240,10 +223,8 @@ photos:
     <div class="photo-gallery" style="--photo-columns: {{ desktop_columns }}; --photo-tablet-columns: {{ tablet_columns }};">
       {% for group_name in group_names %}
         {% assign title_id = forloop.index | prepend: 'photos-group-' %}
-        <section class="photo-section"{% if named_groups.size > 0 %} aria-labelledby="{{ title_id }}"{% endif %}>
-          {% if named_groups.size > 0 %}
-            <h2 class="photo-section__title" id="{{ title_id }}">{{ group_name | default: 'Other photos' | escape }}</h2>
-          {% endif %}
+        <section class="photo-section" aria-labelledby="{{ title_id }}">
+          <h2 class="photo-section__title" id="{{ title_id }}">{{ group_name | escape }}</h2>
           <div class="photo-grid">
             {% for photo in ordered_photos %}
               {% assign photo_group = photo_group_names[forloop.index0] %}
