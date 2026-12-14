@@ -65,6 +65,13 @@ photos:
   @media (min-width: 850px) {
     .photo-grid { grid-template-columns: repeat(var(--photo-columns), minmax(0, 1fr)); }
   }
+  .photo-section + .photo-section { margin-top: 3rem; }
+  .photo-section__title {
+    margin: 0 0 1.15rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--global-border-color, #e2e5e7);
+    font-size: 1.45rem;
+  }
   figure.photo-card,
   figure.photo-viewer__figure {
     display: block;
@@ -212,32 +219,56 @@ photos:
     {% assign ordered_photos = ordered_photos | push: photo %}
   {% endunless %}
 {% endfor %}
+{% assign photo_group_names = empty_list %}
+{% for photo in ordered_photos %}
+  {% assign photo_key = photo.path | remove_first: gallery_root %}
+  {% assign entry = photo_entries | where: 'file', photo_key | first %}
+  {% assign group_name = entry.group | default: '' | strip %}
+  {% assign photo_group_names = photo_group_names | push: group_name %}
+{% endfor %}
+{% assign named_groups = photo_group_names | uniq | where_exp: 'name', "name != ''" %}
+{% assign group_names = named_groups %}
+{% if photo_group_names contains '' %}
+  {% assign group_names = group_names | push: '' %}
+{% endif %}
 {% assign desktop_columns = page.columns | default: 3 | plus: 0 | floor | at_least: 1 | at_most: 4 %}
 {% assign tablet_columns = desktop_columns | at_most: 2 %}
 
 <main id="main">
   <h1 class="page__title">{{ page.title | escape }}</h1>
   {% if ordered_photos.size > 0 %}
-    <div class="photo-grid" style="--photo-columns: {{ desktop_columns }}; --photo-tablet-columns: {{ tablet_columns }};">
-      {% for photo in ordered_photos %}
-        {% assign photo_key = photo.path | remove_first: gallery_root %}
-        {% assign entry = photo_entries | where: 'file', photo_key | first %}
-        {% assign caption = entry.caption | default: page.captions[photo_key] | strip %}
-        {% assign summary = entry.summary | default: '' | strip %}
-        {% assign fallback_alt = photo.basename | replace: '-', ' ' | replace: '_', ' ' %}
-        {% assign alt = entry.alt | default: caption | default: fallback_alt %}
-        {% assign photo_url = photo.path | cgi_escape | replace: '%2F', '/' | replace: '+', '%20' | relative_url %}
-        <figure class="photo-card">
-          <a class="photo-card__link" href="{{ photo_url | escape }}">
-            <img src="{{ photo_url | escape }}" alt="{{ alt | escape }}" loading="lazy" decoding="async">
-          </a>
-          {% if caption != '' or summary != '' %}
-            <figcaption>
-              {% if caption != '' %}<span class="photo-caption">{{ caption | escape }}</span>{% endif %}
-              {% if summary != '' %}<span class="photo-summary">{{ summary | escape | newline_to_br }}</span>{% endif %}
-            </figcaption>
+    <div class="photo-gallery" style="--photo-columns: {{ desktop_columns }}; --photo-tablet-columns: {{ tablet_columns }};">
+      {% for group_name in group_names %}
+        {% assign title_id = forloop.index | prepend: 'photos-group-' %}
+        <section class="photo-section"{% if named_groups.size > 0 %} aria-labelledby="{{ title_id }}"{% endif %}>
+          {% if named_groups.size > 0 %}
+            <h2 class="photo-section__title" id="{{ title_id }}">{{ group_name | default: 'Other photos' | escape }}</h2>
           {% endif %}
-        </figure>
+          <div class="photo-grid">
+            {% for photo in ordered_photos %}
+              {% assign photo_group = photo_group_names[forloop.index0] %}
+              {% if photo_group != group_name %}{% continue %}{% endif %}
+              {% assign photo_key = photo.path | remove_first: gallery_root %}
+              {% assign entry = photo_entries | where: 'file', photo_key | first %}
+              {% assign caption = entry.caption | default: page.captions[photo_key] | strip %}
+              {% assign summary = entry.summary | default: '' | strip %}
+              {% assign fallback_alt = photo.basename | replace: '-', ' ' | replace: '_', ' ' %}
+              {% assign alt = entry.alt | default: caption | default: fallback_alt %}
+              {% assign photo_url = photo.path | cgi_escape | replace: '%2F', '/' | replace: '+', '%20' | relative_url %}
+              <figure class="photo-card">
+                <a class="photo-card__link" href="{{ photo_url | escape }}">
+                  <img src="{{ photo_url | escape }}" alt="{{ alt | escape }}" loading="lazy" decoding="async">
+                </a>
+                {% if caption != '' or summary != '' %}
+                  <figcaption>
+                    {% if caption != '' %}<span class="photo-caption">{{ caption | escape }}</span>{% endif %}
+                    {% if summary != '' %}<span class="photo-summary">{{ summary | escape | newline_to_br }}</span>{% endif %}
+                  </figcaption>
+                {% endif %}
+              </figure>
+            {% endfor %}
+          </div>
+        </section>
       {% endfor %}
     </div>
 
@@ -264,10 +295,10 @@ photos:
 <script>
   (() => {
     const viewer = document.getElementById('photo-viewer');
-    const grid = document.querySelector('.photo-grid');
-    if (!viewer || !grid || typeof viewer.showModal !== 'function') return;
+    const gallery = document.querySelector('.photo-gallery');
+    if (!viewer || !gallery || typeof viewer.showModal !== 'function') return;
 
-    const links = Array.from(grid.querySelectorAll('.photo-card__link'));
+    const links = Array.from(gallery.querySelectorAll('.photo-card__link'));
     const viewerImage = viewer.querySelector('.photo-viewer__image');
     const viewerCaption = viewer.querySelector('figcaption');
     const previous = viewer.querySelector('[data-photo-previous]');
@@ -289,7 +320,7 @@ photos:
     previous.hidden = links.length < 2;
     next.hidden = links.length < 2;
     links.forEach((link) => link.setAttribute('aria-haspopup', 'dialog'));
-    grid.addEventListener('click', (event) => {
+    gallery.addEventListener('click', (event) => {
       const link = event.target.closest('.photo-card__link');
       if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
